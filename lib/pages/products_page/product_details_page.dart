@@ -590,7 +590,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             child: isCompact ? heroMobile() : heroDesktop(),
           ),
 
-          // SizedBox(height: isCompact ? 36 : 60),
+           SizedBox(height: isCompact ? 36 : 60),
 
           // ── Spec tables ───────────────────────────────────────────────────
           if (_loadingSpecs)
