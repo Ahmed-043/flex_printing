@@ -398,7 +398,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
     Widget specRow(
       String label,
-      String value, {
+      String value,
+      String unit,
+        {
       bool isLast = false,
       bool isEven = false,
     }) {
@@ -417,22 +419,33 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           child: Row(
             children: [
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 18,
                     fontWeight: FontWeight.w500,
                     color: Color(0xFF364153),
                   ),
                 ),
               ),
               Expanded(
-                flex: 3,
+                flex: 4,
                 child: Text(
                   value,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  unit,
+                  style: const TextStyle(
+                    fontSize: 18,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFF6B7280),
                   ),
@@ -457,13 +470,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             final spec = specs[i];
             final isLast = i == specs.length - 1;
             final label = spec.key ?? '';
-            final trimmedUnit = spec.unit.trim();
-            final value = trimmedUnit.isNotEmpty
-                ? '${spec.value} $trimmedUnit'
-                : spec.value;
+            final unit = spec.unit.trim();
+            final value = spec.value;
             return specRow(
               label,
               value,
+              unit,
               isLast: isLast,
               isEven: i.isEven,
             );
@@ -578,7 +590,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             child: isCompact ? heroMobile() : heroDesktop(),
           ),
 
-          SizedBox(height: isCompact ? 36 : 60),
+          // SizedBox(height: isCompact ? 36 : 60),
 
           // ── Spec tables ───────────────────────────────────────────────────
           if (_loadingSpecs)
