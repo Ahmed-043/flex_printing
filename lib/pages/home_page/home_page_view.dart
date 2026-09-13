@@ -110,20 +110,28 @@ class _HomeContentState extends State<HomeContentView> {
     ];
 
     return Center(
-      child: ListView.builder(
-        shrinkWrap: true,
-       // physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.zero,
-        itemCount: items.length,
-        itemBuilder: (ctx, i) {
-          return Center(
-            child: Container(
-              width: 2500,
-              color: theme.primary,
-              child: items[i],
-            ),
+      child: SelectionArea(
+        selectionControls: materialTextSelectionControls,
+        contextMenuBuilder: (context, selectableRegionState) {
+          return AdaptiveTextSelectionToolbar.selectableRegion(
+            selectableRegionState: selectableRegionState,
           );
         },
+        child: ListView.builder(
+          shrinkWrap: true,
+         // physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: items.length,
+          itemBuilder: (ctx, i) {
+            return Center(
+              child: Container(
+                width: 2500,
+                color: theme.primary,
+                child: items[i],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -133,7 +141,7 @@ class _HomeContentState extends State<HomeContentView> {
     if(!System.isMobile){
       containerHeight = min(containerHeight,1200);
     }else{
-      containerHeight = min(containerHeight,500);
+      containerHeight = min(containerHeight,450);
     }
     final useCompactNav = screenWidth < 1050;
 
@@ -275,10 +283,15 @@ class _HomeContentState extends State<HomeContentView> {
                   )),
           
               // 2) subtitle (can wrap normally)
-              Text(
+              SelectableText(
                 'DIGITAL PRINTING\nMACHINERY SUPPLIER.',
+                selectionControls: materialTextSelectionControls,
+                contextMenuBuilder: (context, editableTextState) {
+                  return AdaptiveTextSelectionToolbar.editableText(
+                    editableTextState: editableTextState,
+                  );
+                },
                 maxLines: 3,
-                overflow: TextOverflow.clip,
                 textAlign: .center,
                 style: TextStyle(
                   height: 1,
@@ -370,20 +383,16 @@ class _HomeContentState extends State<HomeContentView> {
                       'assets/images/logo_sharp.svg',
                     )),
                 Center(
-                  child: RichText(
+                  child: SelectableText.rich(
+                    selectionControls: materialTextSelectionControls,
+                    contextMenuBuilder: (context, editableTextState) {
+                      return AdaptiveTextSelectionToolbar.editableText(
+                        editableTextState: editableTextState,
+                      );
+                    },
                     textAlign: TextAlign.center,
-                    text: TextSpan(
+                    TextSpan(
                       children: [
-                        // TextSpan(
-                        //   text: 'DIGITAL\n',
-                        //   style: TextStyle(
-                        //     fontWeight: FontWeight.w900,
-                        //     fontFamily: 'PaytoneOne',
-                        //     letterSpacing: 5,
-                        //     fontSize: 80,
-                        //     color: Theme.of(context).colorScheme.onPrimary,
-                        //   ),
-                        // ),
                         TextSpan(
                           text: ' DIGITAL PRINTING\nMACHINERY SUPPLIER.',
                           style: TextStyle(

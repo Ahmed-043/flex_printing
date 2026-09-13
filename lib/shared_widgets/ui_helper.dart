@@ -49,8 +49,14 @@ class UiHelper {
     return Container(
       color: theme.secondaryContainer,
       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      child: Text(
+      child: SelectableText(
         title,
+        selectionControls: materialTextSelectionControls,
+        contextMenuBuilder: (context, editableTextState) {
+          return AdaptiveTextSelectionToolbar.editableText(
+            editableTextState: editableTextState,
+          );
+        },
         style: TextStyle(
           fontSize: System.isMobile ? 26 : 55,
           fontWeight: FontWeight.w600,

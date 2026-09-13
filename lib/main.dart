@@ -204,7 +204,7 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: ThemeMode.system,
-        builder: (context, child) => _wrapWithCursor(
+        builder: (context, child) => _wrapRoot(
           context,
           child ?? const SizedBox.shrink(),
         ),
@@ -217,7 +217,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system, // uses device setting for now
-      builder: (context, child) => _wrapWithCursor(
+      builder: (context, child) => _wrapRoot(
         context,
         child ?? const SizedBox.shrink(),
       ),
@@ -234,38 +234,40 @@ class _StartupErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Card(
-              elevation: 1,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.cloud_off, color: theme.colorScheme.secondary),
-                        const SizedBox(width: 10),
-                        const Text(
-                          'Startup Error',
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(message),
-                    const SizedBox(height: 16),
-                    Text(
-                      'After fixing config/network, restart the app.',
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
-                  ],
+    return SelectionArea(
+      child: Scaffold(
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Card(
+                elevation: 1,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.cloud_off, color: theme.colorScheme.secondary),
+                          const SizedBox(width: 10),
+                          const Text(
+                            'Startup Error',
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(message),
+                      const SizedBox(height: 16),
+                      Text(
+                        'After fixing config/network, restart the app.',
+                        style: TextStyle(color: Colors.grey.shade600),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -293,7 +295,9 @@ bool _shouldUseCursor(BuildContext context) {
   }
 }
 
-Widget _wrapWithCursor(BuildContext context, Widget child) {
-  if (!_shouldUseCursor(context)) return child;
-  return AppCursor(child: child);
+Widget _wrapRoot(BuildContext context, Widget child) {
+  if (_shouldUseCursor(context)) {
+    return AppCursor(child: child);
+  }
+  return child;
 }

@@ -295,7 +295,7 @@ class _AdminAuthDialogState extends State<AdminAuthDialog> {
                 _labeledField(
                   label: 'Password',
                   child: TextField(
-
+      
                     cursorColor:  theme.colorScheme.onSecondary,
                     controller: _passwordController,
                     obscureText: _obscurePassword,

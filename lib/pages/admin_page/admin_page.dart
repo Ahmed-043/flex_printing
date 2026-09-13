@@ -69,7 +69,15 @@ class _AdminPageState extends State<AdminPage> {
           });
         },);
       }
-    return _landingView(context);
+    return SelectionArea(
+      selectionControls: materialTextSelectionControls,
+      contextMenuBuilder: (context, selectableRegionState) {
+        return AdaptiveTextSelectionToolbar.selectableRegion(
+          selectableRegionState: selectableRegionState,
+        );
+      },
+      child: _landingView(context),
+    );
   }
 
   Widget _landingView(BuildContext context) {
@@ -121,8 +129,14 @@ class _AdminPageState extends State<AdminPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Text(
+                    SelectableText(
                       'Start creating a new product from here.',
+                      selectionControls: materialTextSelectionControls,
+                      contextMenuBuilder: (context, editableTextState) {
+                        return AdaptiveTextSelectionToolbar.editableText(
+                          editableTextState: editableTextState,
+                        );
+                      },
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,
@@ -155,8 +169,14 @@ class _AdminPageState extends State<AdminPage> {
                     ),
 
                     const SizedBox(height: 50),
-                    Text(
+                    SelectableText(
                       'Update Materials and Parts',
+                      selectionControls: materialTextSelectionControls,
+                      contextMenuBuilder: (context, editableTextState) {
+                        return AdaptiveTextSelectionToolbar.editableText(
+                          editableTextState: editableTextState,
+                        );
+                      },
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,
@@ -189,8 +209,14 @@ class _AdminPageState extends State<AdminPage> {
                     ),
 
                     const SizedBox(height: 50),
-                    Text(
+                    SelectableText(
                       'Update Clients',
+                      selectionControls: materialTextSelectionControls,
+                      contextMenuBuilder: (context, editableTextState) {
+                        return AdaptiveTextSelectionToolbar.editableText(
+                          editableTextState: editableTextState,
+                        );
+                      },
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,
@@ -223,8 +249,14 @@ class _AdminPageState extends State<AdminPage> {
                     ),
 
                     const SizedBox(height: 50),
-                    Text(
+                    SelectableText(
                       'Update Events',
+                      selectionControls: materialTextSelectionControls,
+                      contextMenuBuilder: (context, editableTextState) {
+                        return AdaptiveTextSelectionToolbar.editableText(
+                          editableTextState: editableTextState,
+                        );
+                      },
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,

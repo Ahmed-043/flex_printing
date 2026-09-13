@@ -126,8 +126,14 @@ class _RootLayoutState extends State<RootLayout> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                SelectableText(
                                   'TEX PRINT',
+                                  selectionControls: materialTextSelectionControls,
+                                  contextMenuBuilder: (context, editableTextState) {
+                                    return AdaptiveTextSelectionToolbar.editableText(
+                                      editableTextState: editableTextState,
+                                    );
+                                  },
                                   style: TextStyle(
                                     fontSize: useCompactNav ? 22 : 36,
                                     fontWeight: FontWeight.w600,
@@ -193,7 +199,15 @@ class _RootLayoutState extends State<RootLayout> {
             ),
           ];
         },
-        body: widget.child,
+        body: SelectionArea(
+          selectionControls: materialTextSelectionControls,
+          contextMenuBuilder: (context, selectableRegionState) {
+            return AdaptiveTextSelectionToolbar.selectableRegion(
+              selectableRegionState: selectableRegionState,
+            );
+          },
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -240,7 +254,7 @@ Future<void> showTopMenu(
                 begin: const Offset(1.0, 0.0),
                 end: Offset.zero,
               ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)),
-              child: Material(
+                child: Material(
                 color: Colors.transparent,
                 child: DecoratedBox(
                   decoration: BoxDecoration(

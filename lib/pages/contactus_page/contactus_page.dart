@@ -50,29 +50,37 @@ class _ContactusPageState extends State<ContactusPage> {
     compact = MediaQuery.of(context).size.width < 1200 ;
     final theme = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      height: MediaQuery.of(context).size.height - 100,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-          child: Center(
-            child: compact
-                ? _form(context)
-                : Container(
-              width: 1150,
-              padding: EdgeInsets.symmetric(horizontal: System.isMobile ? 20 : 50, vertical: 28),
-              decoration: BoxDecoration(
-                color: theme.surface,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(20),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+    return SelectionArea(
+      selectionControls: materialTextSelectionControls,
+      contextMenuBuilder: (context, selectableRegionState) {
+        return AdaptiveTextSelectionToolbar.selectableRegion(
+          selectableRegionState: selectableRegionState,
+        );
+      },
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height - 100,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+            child: Center(
+              child: compact
+                  ? _form(context)
+                  : Container(
+                width: 1150,
+                padding: EdgeInsets.symmetric(horizontal: System.isMobile ? 20 : 50, vertical: 28),
+                decoration: BoxDecoration(
+                  color: theme.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(20),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: _form(context),
               ),
-              child: _form(context),
             ),
           ),
         ),
@@ -90,8 +98,14 @@ class _ContactusPageState extends State<ContactusPage> {
           children: [
             SizedBox(
               width: compact ? 500 : 1050,
-              child: Text(
+              child: SelectableText(
                 'Send us a Message',
+                selectionControls: materialTextSelectionControls,
+                contextMenuBuilder: (context, editableTextState) {
+                  return AdaptiveTextSelectionToolbar.editableText(
+                    editableTextState: editableTextState,
+                  );
+                },
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,

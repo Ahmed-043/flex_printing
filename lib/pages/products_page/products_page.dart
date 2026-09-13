@@ -228,88 +228,96 @@ class _ProductsPageState extends State<ProductsPage> {
     final user = Supabase.instance.client.auth.currentUser;
     final canReorder = user != null;
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(height: System.isMobile ? 40 : 100),
-          Hero(
-            tag: "product_title",
-            child: Material(
-                color: Colors.transparent,
-                child: UiHelper.title(context: context, title: "Our Products")),
-          ),
-          SizedBox(height: System.isMobile ? 40 : 90),
-          SizedBox(
-            height: 70,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  categories.length,
-                  (index) => _category(
-                    context,
-                    categories[index],
-                    selected: index == _selectedCategoryIndex,
-                    onPress: () async {
-                      // await _loadCategories(index);
-                      _loadProducts(nextCategoryIndex: index);
-                    },
-                    onLongPress: index == 0
-                        ? null
-                        : () => _handleCategoryLongPress(index),
+    return SelectionArea(
+      selectionControls: materialTextSelectionControls,
+      contextMenuBuilder: (context, selectableRegionState) {
+        return AdaptiveTextSelectionToolbar.selectableRegion(
+          selectableRegionState: selectableRegionState,
+        );
+      },
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(height: System.isMobile ? 40 : 100),
+            Hero(
+              tag: "product_title",
+              child: Material(
+                  color: Colors.transparent,
+                  child: UiHelper.title(context: context, title: "Our Products")),
+            ),
+            SizedBox(height: System.isMobile ? 40 : 90),
+            SizedBox(
+              height: 70,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    categories.length,
+                    (index) => _category(
+                      context,
+                      categories[index],
+                      selected: index == _selectedCategoryIndex,
+                      onPress: () async {
+                        // await _loadCategories(index);
+                        _loadProducts(nextCategoryIndex: index);
+                      },
+                      onLongPress: index == 0
+                          ? null
+                          : () => _handleCategoryLongPress(index),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          SizedBox(height: System.isMobile ? 40 : 90),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: System.isMobile ? 20 : 90),
-            child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: System.isMobile ? 180 : 350,
-                childAspectRatio: 0.9,
-                crossAxisSpacing: System.isMobile ? 15 : 35,
-                mainAxisSpacing: System.isMobile ? 20 : 45,
+            SizedBox(height: System.isMobile ? 40 : 90),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: System.isMobile ? 20 : 90),
+              child: GridView.builder(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: System.isMobile ? 180 : 350,
+                  childAspectRatio: 0.9,
+                  crossAxisSpacing: System.isMobile ? 15 : 35,
+                  mainAxisSpacing: System.isMobile ? 20 : 45,
+                ),
+                itemCount: products.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final product = products[index];
+                  final card = ProductCard(
+                    key: ValueKey(product.id),
+                    product: product,
+                    onDeleted: () => _loadProducts(
+                      nextCategoryIndex: _selectedCategoryIndex,
+                    ),
+                  );
+      
+                  if (!canReorder) return card;
+      
+                  return LongPressDraggable<int>(
+                    data: index,
+                    feedback: SizedBox(
+                      width: System.isMobile ? 180 : 300,
+                      height: (System.isMobile ? 180 : 350) * 0.9,
+                      child: Opacity(opacity: 0.8, child: card),
+                    ),
+                    childWhenDragging: Opacity(opacity: 0.3, child: card),
+                    child: DragTarget<int>(
+                      onAcceptWithDetails: (details) =>
+                          _handleReorder(details.data, index+1),
+                      builder: (context, candidateData, rejectedData) => card,
+                    ),
+                  );
+                },
               ),
-              itemCount: products.length,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
-                final product = products[index];
-                final card = ProductCard(
-                  key: ValueKey(product.id),
-                  product: product,
-                  onDeleted: () => _loadProducts(
-                    nextCategoryIndex: _selectedCategoryIndex,
-                  ),
-                );
-
-                if (!canReorder) return card;
-
-                return LongPressDraggable<int>(
-                  data: index,
-                  feedback: SizedBox(
-                    width: System.isMobile ? 180 : 300,
-                    height: (System.isMobile ? 180 : 350) * 0.9,
-                    child: Opacity(opacity: 0.8, child: card),
-                  ),
-                  childWhenDragging: Opacity(opacity: 0.3, child: card),
-                  child: DragTarget<int>(
-                    onAcceptWithDetails: (details) =>
-                        _handleReorder(details.data, index+1),
-                    builder: (context, candidateData, rejectedData) => card,
-                  ),
-                );
-              },
             ),
-          ),
-          SizedBox(height: System.isMobile ? 75 : 150),
-          FooterSection(),
-        ],
+            SizedBox(height: System.isMobile ? 75 : 150),
+            FooterSection(),
+          ],
+        ),
       ),
     );
   }

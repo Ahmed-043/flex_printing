@@ -30,7 +30,7 @@ class AppTheme {
       secondaryContainer: _lightDark,
       surfaceContainer: _lightGrey,
       // "Text" colors in Material come from on* colors:
-      onSurface: _lightText,
+      onSurface: _lightDark,
       onPrimary: _lightDark,
       onSecondary: _lightText,
       error: _lightError,
@@ -44,8 +44,14 @@ class AppTheme {
 
       // Applies default text color across Text widgets
       textTheme: ThemeData.light().textTheme.apply(
-        bodyColor: _lightText,
-        displayColor: _lightText,
+        bodyColor: _lightDark,
+        displayColor: _lightDark,
+      ),
+
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: _lightSecondary,
+        selectionColor: _lightSecondary.withAlpha(70),
+        selectionHandleColor: _lightSecondary,
       ),
 
       scaffoldBackgroundColor: _lightPrimary,
@@ -75,7 +81,7 @@ class AppTheme {
       secondaryContainer: _darkDark,
       surfaceContainer: _darkGrey,
 
-      onSurface: _darkText,
+      onSurface: _darkDark,
       onPrimary: _darkDark,
       onSecondary: _darkText,
       error: _darkError,
@@ -87,8 +93,14 @@ class AppTheme {
       colorScheme: scheme,
 
       textTheme: ThemeData.dark().textTheme.apply(
-        bodyColor: _darkText,
-        displayColor: _darkText,
+        bodyColor: _darkDark,
+        displayColor: _darkDark,
+      ),
+
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: _darkSecondary,
+        selectionColor: _darkSecondary.withAlpha(70),
+        selectionHandleColor: _darkSecondary,
       ),
 
       scaffoldBackgroundColor: _darkPrimary,

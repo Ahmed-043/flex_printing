@@ -128,8 +128,14 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             tag: 'product-name-${widget.product?.id}',
             child: Material(
               color: Colors.transparent,
-              child: Text(
+              child: SelectableText(
                 product.name,
+                selectionControls: materialTextSelectionControls,
+                contextMenuBuilder: (context, editableTextState) {
+                  return AdaptiveTextSelectionToolbar.editableText(
+                    editableTextState: editableTextState,
+                  );
+                },
                 style: TextStyle(
                   fontSize: isCompact ? 32 : 56,
                   fontWeight: FontWeight.w800,
@@ -142,8 +148,14 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           ),
           SizedBox(height: isCompact ? 12 : 20),
           // Description / subtitle
-          Text(
+          SelectableText(
             product.description,
+            selectionControls: materialTextSelectionControls,
+            contextMenuBuilder: (context, editableTextState) {
+              return AdaptiveTextSelectionToolbar.editableText(
+                editableTextState: editableTextState,
+              );
+            },
             style: TextStyle(
               fontSize: isCompact ? 16 : 20,
               fontWeight: FontWeight.w400,
@@ -569,43 +581,51 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
     final isCompact = System.isMobile || MediaQuery.of(context).size.width < 900;
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(height: isCompact ? 30 : 60),
-
-          // ── "PRODUCT DETAILS" label ───────────────────────────────────────
-          Hero(
-              tag: "product_title",
-              child: Material(
-                  color: Colors.transparent,
-                  child: UiHelper.title(context: context, title: 'PRODUCT DETAILS'))),
-
-          SizedBox(height: isCompact ? 30 : 60),
-
-          // ── Hero section ─────────────────────────────────────────────────
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: isCompact ? 20 : 90),
-            child: isCompact ? heroMobile() : heroDesktop(),
-          ),
-
-           SizedBox(height: isCompact ? 36 : 60),
-
-          // ── Spec tables ───────────────────────────────────────────────────
-          if (_loadingSpecs)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: CircularProgressIndicator(),
-            )
-          else if (_specs.isNotEmpty)
+    return SelectionArea(
+      selectionControls: materialTextSelectionControls,
+      contextMenuBuilder: (context, selectableRegionState) {
+        return AdaptiveTextSelectionToolbar.selectableRegion(
+          selectableRegionState: selectableRegionState,
+        );
+      },
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(height: isCompact ? 30 : 60),
+      
+            // ── "PRODUCT DETAILS" label ───────────────────────────────────────
+            Hero(
+                tag: "product_title",
+                child: Material(
+                    color: Colors.transparent,
+                    child: UiHelper.title(context: context, title: 'PRODUCT DETAILS'))),
+      
+            SizedBox(height: isCompact ? 30 : 60),
+      
+            // ── Hero section ─────────────────────────────────────────────────
             Padding(
               padding: EdgeInsets.symmetric(horizontal: isCompact ? 20 : 90),
-              child: isCompact ? specsMobile() : specsDesktop(),
+              child: isCompact ? heroMobile() : heroDesktop(),
             ),
-
-          SizedBox(height: isCompact ? 60 : 120),
-        ],
+      
+             SizedBox(height: isCompact ? 36 : 60),
+      
+            // ── Spec tables ───────────────────────────────────────────────────
+            if (_loadingSpecs)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: CircularProgressIndicator(),
+              )
+            else if (_specs.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: isCompact ? 20 : 90),
+                child: isCompact ? specsMobile() : specsDesktop(),
+              ),
+      
+            SizedBox(height: isCompact ? 60 : 120),
+          ],
+        ),
       ),
     );
   }
