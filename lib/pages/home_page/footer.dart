@@ -92,6 +92,7 @@ class _FooterSectionState extends State<FooterSection> {
                     style: TextStyle(
                       fontSize: System.isMobile ? 12 : 17,
                       letterSpacing: 1,
+                      color: theme.onSecondary,
                       fontWeight: FontWeight.w300,
                     ),
                   ),
@@ -241,6 +242,8 @@ class _FooterSectionState extends State<FooterSection> {
                           letterSpacing: 0.2,
                           height: 1.25,
                           fontWeight: FontWeight.w300,
+                          color: theme.onSecondary,
+
                         ),
                       ),
                     ),
@@ -269,6 +272,8 @@ class _FooterSectionState extends State<FooterSection> {
                               letterSpacing: 0.2,
                               height: 1.25,
                               fontWeight: FontWeight.w300,
+                              color: theme.onSecondary,
+
                             ),
                           ),
                         ),
