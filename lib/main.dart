@@ -208,6 +208,7 @@ class MyApp extends StatelessWidget {
           context,
           child ?? const SizedBox.shrink(),
         ),
+
         home: _StartupErrorScreen(message: startupError!),
       );
     }
