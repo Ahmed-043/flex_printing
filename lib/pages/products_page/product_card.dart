@@ -147,7 +147,7 @@ class _ProductCardState extends State<ProductCard> {
               );
             },
             splashColor: theme.onPrimary.withAlpha(50),
-            onDoubleTap: _handleLongPress,
+            onLongPress: _handleLongPress,
             borderRadius: BorderRadius.circular(System.isMobile ? 16 : 25),
             child: Semantics(
               label: 'View ${widget.product.name} details',
@@ -190,8 +190,8 @@ class _ProductCardState extends State<ProductCard> {
                                   _imageBytes!,
                                   fit: BoxFit.cover,
                                   filterQuality: FilterQuality.low,
-                                  // cacheWidth: (System.isMobile ? 600 : 1000) *
-                                  //     (MediaQuery.of(context).devicePixelRatio).round(),
+                                  cacheWidth: (System.isMobile ? 200 : 300) *
+                                      (MediaQuery.of(context).devicePixelRatio).round(),
                                 ),
                         ),
                       ),
