@@ -345,9 +345,9 @@ class _ProductCardState extends State<ProductCard> {
                                     : Image.memory(
                                         _imageBytes!,
                                         fit: BoxFit.cover,
-                                        filterQuality: FilterQuality.low,
-                                        cacheWidth: (System.isMobile ? 200 : 300) *
-                                            (MediaQuery.of(context).devicePixelRatio).round(),
+                                        filterQuality: FilterQuality.high,
+                                        // cacheWidth: (System.isMobile ? 200 : 300) *
+                                        //     (MediaQuery.of(context).devicePixelRatio).round(),
                                       ),
                               ),
                             ),
