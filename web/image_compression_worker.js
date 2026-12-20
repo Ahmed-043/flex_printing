@@ -2,18 +2,18 @@ self.onmessage = async (event) => {
   const data = event.data || {};
   const id = data.id;
 
-  const maxWidth = 1920;
-  const maxHeight = 1080;
-  const highQuality = 0.9;
-  const lowQuality = 0.6;
-
   try {
     const input = data.bytes;
     const inputBytes =
       input instanceof Uint8Array ? input : new Uint8Array(input);
     const originalLength = inputBytes.byteLength;
 
-    if (originalLength <= 250 * 1024) {
+    if (originalLength <= 180 * 1024 && originalLength >= 70 * 1024) {
+      const passthrough = inputBytes.slice().buffer;
+      self.postMessage([id, passthrough, null], [passthrough]);
+      return;
+    }
+    if (originalLength < 70 * 1024) {
       const passthrough = inputBytes.slice().buffer;
       self.postMessage([id, passthrough, null], [passthrough]);
       return;
@@ -37,28 +37,20 @@ self.onmessage = async (event) => {
       );
     }
 
-    const widthScale = maxWidth / bitmap.width;
-    const heightScale = maxHeight / bitmap.height;
-    const scale = Math.min(widthScale, heightScale);
+    const scales = [1.0, 0.75, 0.5, 0.35];
+    const qualities = [0.9, 0.75, 0.6];
+    let targetBuffer = null;
 
-    const targetWidth = scale < 1
-      ? Math.max(1, Math.min(maxWidth, Math.round(bitmap.width * scale)))
-      : bitmap.width;
-    const targetHeight = scale < 1
-      ? Math.max(1, Math.min(maxHeight, Math.round(bitmap.height * scale)))
-      : bitmap.height;
+    for (const scale of scales) {
+      const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+      const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
 
-    const canvas = new OffscreenCanvas(targetWidth, targetHeight);
-    const context = canvas.getContext('2d');
-    if (!context) {
-      bitmap.close();
-      throw new Error('Failed to obtain 2D canvas context.');
-    }
+      const canvas = new OffscreenCanvas(targetWidth, targetHeight);
+      const context = canvas.getContext('2d');
+      if (!context) continue;
 
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-
-    if (scale < 1) {
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
       context.drawImage(
         bitmap,
         0,
@@ -70,18 +62,25 @@ self.onmessage = async (event) => {
         targetWidth,
         targetHeight,
       );
-    } else {
-      context.drawImage(bitmap, 0, 0);
-    }
-    bitmap.close();
 
-    const quality = originalLength > 800 * 1024 ? lowQuality : highQuality;
-    const compressedBlob = await canvas.convertToBlob({
-      type: 'image/jpeg',
-      quality,
-    });
-    const compressedBuffer = await compressedBlob.arrayBuffer();
-    self.postMessage([id, compressedBuffer, null], [compressedBuffer]);
+      for (const quality of qualities) {
+        const compressedBlob = await canvas.convertToBlob({
+          type: 'image/jpeg',
+          quality,
+        });
+        const buffer = await compressedBlob.arrayBuffer();
+        targetBuffer = buffer;
+
+        if (buffer.byteLength <= 180 * 1024) {
+          bitmap.close();
+          self.postMessage([id, targetBuffer, null], [targetBuffer]);
+          return;
+        }
+      }
+    }
+
+    bitmap.close();
+    self.postMessage([id, targetBuffer, null], [targetBuffer]);
   } catch (error) {
     self.postMessage([id, null, error && error.message ? error.message : String(error)]);
   }

@@ -29,15 +29,8 @@ Future<PickedFile?> pickImageFile() async {
   }
 }
 
-/// Compresses [imageBytes] using JPEG encoding when the file exceeds size
-/// thresholds (mirrors the logic from inventry_management/files.dart).
-///
-/// Images larger than 1080p bounds are downscaled to fit within 1920x1080
-/// while preserving aspect ratio before compression.
-///
-/// - > 800 KB  → quality 60
-/// - > 250 KB    → quality 90
-/// - ≤ 250 KB    → returned as-is
+/// Compresses [imageBytes] using JPEG encoding to target 70KB to 180KB,
+/// trying qualities (90%, 75%, 60%) and adaptive scaling when needed.
 ///
 /// On web, compression is attempted in a dedicated Web Worker.
 /// On non-web platforms, heavy decode/encode runs in a separate isolate via
@@ -72,30 +65,38 @@ Future<Uint8List?> compressImageBytes(Uint8List imageBytes) async {
 // Top-level function required by compute().
 Uint8List? _compressOnIsolate(Uint8List bytes) {
   final length = bytes.lengthInBytes;
-  if (length <= 250 * 1024) return bytes;
+  if (length <= 180 * 1024 && length >= 70 * 1024) return bytes;
+  if (length < 70 * 1024) return bytes;
 
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
 
-  const maxWidth = 1920;
-  const maxHeight = 1080;
-  var outputImage = decoded;
+  const scales = [1.0, 0.75, 0.5, 0.35];
+  const qualities = [90, 75, 60];
 
-  final widthScale = maxWidth / decoded.width;
-  final heightScale = maxHeight / decoded.height;
-  final scale = widthScale < heightScale ? widthScale : heightScale;
+  Uint8List? bestBytes;
 
-  if (scale < 1) {
-    final targetWidth = (decoded.width * scale).round().clamp(1, maxWidth);
-    final targetHeight = (decoded.height * scale).round().clamp(1, maxHeight);
-    outputImage = img.copyResize(
-      decoded,
-      width: targetWidth,
-      height: targetHeight,
-      interpolation: img.Interpolation.average,
-    );
+  for (final scale in scales) {
+    final targetWidth = (decoded.width * scale).round().clamp(1, decoded.width);
+    final targetHeight = (decoded.height * scale).round().clamp(1, decoded.height);
+
+    final resized = scale < 1.0
+        ? img.copyResize(
+            decoded,
+            width: targetWidth,
+            height: targetHeight,
+            interpolation: img.Interpolation.average,
+          )
+        : decoded;
+
+    for (final quality in qualities) {
+      final encoded = Uint8List.fromList(img.encodeJpg(resized, quality: quality));
+      bestBytes = encoded;
+      if (encoded.lengthInBytes <= 180 * 1024) {
+        return encoded;
+      }
+    }
   }
 
-  final quality = length > 800 * 1024 ? 60 : 90;
-  return Uint8List.fromList(img.encodeJpg(outputImage, quality: quality));
+  return bestBytes ?? bytes;
 }

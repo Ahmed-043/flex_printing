@@ -825,7 +825,7 @@ class _CreateProductPageState extends State<CreateProductPage> {
           Positioned(
             top: -6,
             right: -6,
-            child: GestureDetector(
+            child: InkWell(
               onTap: () => _removeImage(index),
               child: Container(
                 width: 22,
